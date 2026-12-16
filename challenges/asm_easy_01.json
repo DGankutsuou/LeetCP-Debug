@@ -1,0 +1,25 @@
+{
+  "id": "asm_easy_01",
+  "title": "Add Two Numbers (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "easy",
+  "description": "Fix the x86_64 Intel Assembly function `add_nums(long a, long b)` so it returns `a + b`. System V ABI: first argument `a` is in `rdi`, second argument `b` is in `rsi`, and the return value goes in `rax`.",
+  "hint": "Check the arithmetic instruction between rax and rsi.",
+  "broken_code": "global add_nums\nsection .text\n\n; long add_nums(long a, long b)\n; rdi = a, rsi = b -> return in rax\nadd_nums:\n    mov rax, rdi\n    sub rax, rsi\n    ret",
+  "solution_code": "global add_nums\nsection .text\n\n; long add_nums(long a, long b)\n; rdi = a, rsi = b -> return in rax\nadd_nums:\n    mov rax, rdi\n    add rax, rsi\n    ret",
+  "driver_c": "#include <stdio.h>\nextern long add_nums(long a, long b);\nint main(void) {\n    long a, b;\n    if (scanf(\"%ld %ld\", &a, &b) != 2) return 1;\n    printf(\"%ld\\n\", add_nums(a, b));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "3 5\n",
+      "expected": "8"
+    },
+    {
+      "input": "-4 10\n",
+      "expected": "6"
+    },
+    {
+      "input": "0 0\n",
+      "expected": "0"
+    }
+  ]
+}

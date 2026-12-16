@@ -1,4 +1,6 @@
+import platform
 import resource
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -38,14 +40,20 @@ def _read_truncated_file(path: Path, char_limit: int) -> str:
     return _truncate(text, char_limit)
 
 
-def _apply_resource_limits() -> None:
-    resource.setrlimit(
-        resource.RLIMIT_CPU, (CPU_SOFT_LIMIT_SEC, CPU_HARD_LIMIT_SEC)
-    )
-    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT_BYTES, MEMORY_LIMIT_BYTES))
-    resource.setrlimit(
-        resource.RLIMIT_FSIZE, (FILE_SIZE_LIMIT_BYTES, FILE_SIZE_LIMIT_BYTES)
-    )
+def _make_resource_limiter(apply_as_limit: bool):
+    def _apply_limits() -> None:
+        resource.setrlimit(
+            resource.RLIMIT_CPU, (CPU_SOFT_LIMIT_SEC, CPU_HARD_LIMIT_SEC)
+        )
+        if apply_as_limit:
+            resource.setrlimit(
+                resource.RLIMIT_AS, (MEMORY_LIMIT_BYTES, MEMORY_LIMIT_BYTES)
+            )
+        resource.setrlimit(
+            resource.RLIMIT_FSIZE, (FILE_SIZE_LIMIT_BYTES, FILE_SIZE_LIMIT_BYTES)
+        )
+
+    return _apply_limits
 
 
 def _format_runtime_error(returncode: int, stderr_text: str) -> str:
@@ -68,143 +76,288 @@ def _format_runtime_error(returncode: int, stderr_text: str) -> str:
     return header
 
 
-def run_challenge(challenge: dict[str, Any], code: str) -> dict[str, Any]:
+def _compile_error_response(output: str, total_count: int) -> dict[str, Any]:
+    return {
+        "status": "compile_error",
+        "compiler_output": _truncate(output, MAX_COMPILER_OUTPUT_CHARS),
+        "results": [],
+        "passed_count": 0,
+        "total_count": total_count,
+    }
+
+
+def _execute_test_cases(
+    run_cmd: list[str],
+    tmpdir: str,
+    test_cases: list[dict[str, Any]],
+    compiler_warnings: str,
+    apply_as_limit: bool,
+) -> dict[str, Any]:
+    tmp_path = Path(tmpdir)
+    total_count = len(test_cases)
+    results: list[dict[str, Any]] = []
+    passed_count = 0
+    limiter = _make_resource_limiter(apply_as_limit=apply_as_limit)
+
+    for idx, tc in enumerate(test_cases, start=1):
+        tc_input = str(tc.get("input", ""))
+        tc_expected = str(tc.get("expected", ""))
+
+        stdout_path = tmp_path / f"case_{idx}.out"
+        stderr_path = tmp_path / f"case_{idx}.err"
+
+        try:
+            with stdout_path.open("wb") as out_f, stderr_path.open("wb") as err_f:
+                proc = subprocess.run(
+                    run_cmd,
+                    cwd=tmpdir,
+                    input=tc_input.encode("utf-8"),
+                    stdout=out_f,
+                    stderr=err_f,
+                    timeout=RUN_TIMEOUT_SEC,
+                    preexec_fn=limiter,
+                )
+        except FileNotFoundError:
+            return _compile_error_response(
+                f"Required execution tool '{run_cmd[0]}' is not installed on the server.",
+                total_count,
+            )
+        except subprocess.TimeoutExpired:
+            actual_partial = _read_truncated_file(stdout_path, MAX_CASE_OUTPUT_CHARS)
+            stderr_partial = _read_truncated_file(stderr_path, MAX_CASE_OUTPUT_CHARS)
+            results.append(
+                {
+                    "case": idx,
+                    "status": "TIMEOUT",
+                    "input": tc_input,
+                    "expected": tc_expected,
+                    "actual": actual_partial,
+                    "stderr": stderr_partial,
+                    "error": "Time limit exceeded (2s)",
+                }
+            )
+            break
+
+        actual_stdout = _read_truncated_file(stdout_path, MAX_CASE_OUTPUT_CHARS)
+        actual_stderr = _read_truncated_file(stderr_path, MAX_CASE_OUTPUT_CHARS)
+
+        # Treat kernel CPU limit termination (SIGXCPU) identically to TIMEOUT
+        if proc.returncode in (-signal.SIGXCPU, 128 + signal.SIGXCPU):
+            results.append(
+                {
+                    "case": idx,
+                    "status": "TIMEOUT",
+                    "input": tc_input,
+                    "expected": tc_expected,
+                    "actual": actual_stdout,
+                    "stderr": actual_stderr,
+                    "error": "Time limit exceeded (2s)",
+                }
+            )
+            break
+        elif proc.returncode != 0:
+            results.append(
+                {
+                    "case": idx,
+                    "status": "RUNTIME_ERROR",
+                    "input": tc_input,
+                    "expected": tc_expected,
+                    "actual": actual_stdout,
+                    "stderr": actual_stderr,
+                    "error": _format_runtime_error(proc.returncode, actual_stderr),
+                }
+            )
+        else:
+            is_pass = _normalize_output(actual_stdout) == _normalize_output(tc_expected)
+            if is_pass:
+                passed_count += 1
+            results.append(
+                {
+                    "case": idx,
+                    "status": "PASS" if is_pass else "FAIL",
+                    "input": tc_input,
+                    "expected": tc_expected,
+                    "actual": actual_stdout,
+                    "stderr": actual_stderr,
+                    "error": None,
+                }
+            )
+
+    overall_status = "passed" if passed_count == total_count else "failed"
+    return {
+        "status": overall_status,
+        "compiler_output": compiler_warnings,
+        "results": results,
+        "passed_count": passed_count,
+        "total_count": total_count,
+    }
+
+
+def _run_c(challenge: dict[str, Any], code: str) -> dict[str, Any]:
     test_cases = challenge.get("test_cases", [])
     total_count = len(test_cases)
 
-    if str(challenge.get("language", "")).strip().lower() != "c":
-        return {
-            "status": "unsupported",
-            "compiler_output": "Runner for this language is not enabled yet.",
-            "results": [],
-            "passed_count": 0,
-            "total_count": total_count,
-        }
-
     with tempfile.TemporaryDirectory(prefix="leetcp_c_") as tmpdir:
         tmp_path = Path(tmpdir)
-        source_path = tmp_path / "solution.c"
-        source_path.write_text(code, encoding="utf-8")
+        (tmp_path / "solution.c").write_text(code, encoding="utf-8")
 
-        # Compile C source
         try:
             compile_proc = subprocess.run(
-                ["gcc", "-O0", "-Wall", "solution.c", "-o", "solution"],
+                ["gcc", "-O0", "-Wall", "-Wextra", "-Werror", "solution.c", "-o", "solution"],
                 cwd=tmpdir,
                 capture_output=True,
                 text=True,
                 timeout=COMPILE_TIMEOUT_SEC,
             )
+        except FileNotFoundError:
+            return _compile_error_response(
+                "Required compiler 'gcc' is not installed on the server.",
+                total_count,
+            )
         except subprocess.TimeoutExpired:
-            return {
-                "status": "compile_error",
-                "compiler_output": "Compilation timed out (5s).",
-                "results": [],
-                "passed_count": 0,
-                "total_count": total_count,
-            }
+            return _compile_error_response("Compilation timed out (5s).", total_count)
 
         compiler_stderr = compile_proc.stderr or ""
         if compile_proc.returncode != 0:
-            error_output = compiler_stderr if compiler_stderr.strip() else (compile_proc.stdout or "")
-            return {
-                "status": "compile_error",
-                "compiler_output": _truncate(error_output, MAX_COMPILER_OUTPUT_CHARS),
-                "results": [],
-                "passed_count": 0,
-                "total_count": total_count,
-            }
+            error_output = (
+                compiler_stderr if compiler_stderr.strip() else (compile_proc.stdout or "")
+            )
+            return _compile_error_response(error_output, total_count)
 
         compiler_warnings = _truncate(compiler_stderr, MAX_COMPILER_OUTPUT_CHARS)
+        return _execute_test_cases(
+            run_cmd=["./solution"],
+            tmpdir=tmpdir,
+            test_cases=test_cases,
+            compiler_warnings=compiler_warnings,
+            apply_as_limit=True,
+        )
 
-        # Execute once per test case
-        results: list[dict[str, Any]] = []
-        passed_count = 0
 
-        for idx, tc in enumerate(test_cases, start=1):
-            tc_input = str(tc.get("input", ""))
-            tc_expected = str(tc.get("expected", ""))
+def _run_asm_x86_64(challenge: dict[str, Any], code: str) -> dict[str, Any]:
+    test_cases = challenge.get("test_cases", [])
+    total_count = len(test_cases)
 
-            stdout_path = tmp_path / f"case_{idx}.out"
-            stderr_path = tmp_path / f"case_{idx}.err"
+    arch = platform.machine().lower()
+    is_arm64 = arch in ("aarch64", "arm64")
+    is_x86_64 = arch in ("x86_64", "amd64")
 
-            try:
-                with stdout_path.open("wb") as out_f, stderr_path.open("wb") as err_f:
-                    proc = subprocess.run(
-                        ["./solution"],
-                        cwd=tmpdir,
-                        input=tc_input.encode("utf-8"),
-                        stdout=out_f,
-                        stderr=err_f,
-                        timeout=RUN_TIMEOUT_SEC,
-                        preexec_fn=_apply_resource_limits,
-                    )
-            except subprocess.TimeoutExpired:
-                actual_partial = _read_truncated_file(stdout_path, MAX_CASE_OUTPUT_CHARS)
-                stderr_partial = _read_truncated_file(stderr_path, MAX_CASE_OUTPUT_CHARS)
-                results.append(
-                    {
-                        "case": idx,
-                        "status": "TIMEOUT",
-                        "input": tc_input,
-                        "expected": tc_expected,
-                        "actual": actual_partial,
-                        "stderr": stderr_partial,
-                        "error": "Time limit exceeded (2s)",
-                    }
-                )
-                break
-
-            actual_stdout = _read_truncated_file(stdout_path, MAX_CASE_OUTPUT_CHARS)
-            actual_stderr = _read_truncated_file(stderr_path, MAX_CASE_OUTPUT_CHARS)
-
-            # Treat kernel CPU limit termination (SIGXCPU) identically to TIMEOUT
-            if proc.returncode in (-signal.SIGXCPU, 128 + signal.SIGXCPU):
-                results.append(
-                    {
-                        "case": idx,
-                        "status": "TIMEOUT",
-                        "input": tc_input,
-                        "expected": tc_expected,
-                        "actual": actual_stdout,
-                        "stderr": actual_stderr,
-                        "error": "Time limit exceeded (2s)",
-                    }
-                )
-                break
-            elif proc.returncode != 0:
-                results.append(
-                    {
-                        "case": idx,
-                        "status": "RUNTIME_ERROR",
-                        "input": tc_input,
-                        "expected": tc_expected,
-                        "actual": actual_stdout,
-                        "stderr": actual_stderr,
-                        "error": _format_runtime_error(proc.returncode, actual_stderr),
-                    }
-                )
-            else:
-                is_pass = _normalize_output(actual_stdout) == _normalize_output(tc_expected)
-                if is_pass:
-                    passed_count += 1
-                results.append(
-                    {
-                        "case": idx,
-                        "status": "PASS" if is_pass else "FAIL",
-                        "input": tc_input,
-                        "expected": tc_expected,
-                        "actual": actual_stdout,
-                        "stderr": actual_stderr,
-                        "error": None,
-                    }
-                )
-
-        overall_status = "passed" if passed_count == total_count else "failed"
+    if not (is_arm64 or is_x86_64):
         return {
-            "status": overall_status,
-            "compiler_output": compiler_warnings,
-            "results": results,
-            "passed_count": passed_count,
+            "status": "unsupported",
+            "compiler_output": f"Unsupported host architecture for asm_x86_64: {arch}",
+            "results": [],
+            "passed_count": 0,
             "total_count": total_count,
         }
+
+    driver_c = challenge.get("driver_c")
+    if not driver_c:
+        return _compile_error_response(
+            "Challenge configuration error: missing driver_c.", total_count
+        )
+
+    with tempfile.TemporaryDirectory(prefix="leetcp_asm_") as tmpdir:
+        tmp_path = Path(tmpdir)
+        (tmp_path / "solution.asm").write_text(code, encoding="utf-8")
+        (tmp_path / "driver.c").write_text(driver_c, encoding="utf-8")
+
+        # Step A: Assemble with NASM
+        try:
+            nasm_proc = subprocess.run(
+                ["nasm", "-f", "elf64", "solution.asm", "-o", "solution.o"],
+                cwd=tmpdir,
+                capture_output=True,
+                text=True,
+                timeout=COMPILE_TIMEOUT_SEC,
+            )
+        except FileNotFoundError:
+            return _compile_error_response(
+                "Required assembler 'nasm' is not installed on the server.",
+                total_count,
+            )
+        except subprocess.TimeoutExpired:
+            return _compile_error_response("Assembly timed out (5s).", total_count)
+
+        nasm_stderr = nasm_proc.stderr or ""
+        if nasm_proc.returncode != 0:
+            error_output = nasm_stderr if nasm_stderr.strip() else (nasm_proc.stdout or "")
+            return _compile_error_response(error_output, total_count)
+
+        # Step B: Link statically with C driver
+        linker = "x86_64-linux-gnu-gcc" if is_arm64 else "gcc"
+        link_cmd = [
+            linker,
+            "-O0",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-static",
+            "-z",
+            "noexecstack",
+            "driver.c",
+            "solution.o",
+            "-o",
+            "solution",
+        ]
+        try:
+            link_proc = subprocess.run(
+                link_cmd,
+                cwd=tmpdir,
+                capture_output=True,
+                text=True,
+                timeout=COMPILE_TIMEOUT_SEC,
+            )
+        except FileNotFoundError:
+            return _compile_error_response(
+                f"Required linker/compiler '{linker}' is not installed on the server.",
+                total_count,
+            )
+        except subprocess.TimeoutExpired:
+            return _compile_error_response("Linking timed out (5s).", total_count)
+
+        link_stderr = link_proc.stderr or ""
+        if link_proc.returncode != 0:
+            error_output = link_stderr if link_stderr.strip() else (link_proc.stdout or "")
+            return _compile_error_response(error_output, total_count)
+
+        warnings_parts = [part.strip() for part in (nasm_stderr, link_stderr) if part.strip()]
+        compiler_warnings = _truncate("\n".join(warnings_parts), MAX_COMPILER_OUTPUT_CHARS)
+
+        # Step C: Execute test cases
+        if is_arm64:
+            qemu_bin = (
+                shutil.which("qemu-x86_64-static")
+                or shutil.which("qemu-x86_64")
+                or "qemu-x86_64-static"
+            )
+            run_cmd = [qemu_bin, "./solution"]
+            apply_as_limit = False  # QEMU reserves large virtual address space on startup
+        else:
+            run_cmd = ["./solution"]
+            apply_as_limit = True
+
+        return _execute_test_cases(
+            run_cmd=run_cmd,
+            tmpdir=tmpdir,
+            test_cases=test_cases,
+            compiler_warnings=compiler_warnings,
+            apply_as_limit=apply_as_limit,
+        )
+
+
+def run_challenge(challenge: dict[str, Any], code: str) -> dict[str, Any]:
+    lang = str(challenge.get("language", "")).strip().lower()
+    if lang == "c":
+        return _run_c(challenge, code)
+    if lang == "asm_x86_64":
+        return _run_asm_x86_64(challenge, code)
+
+    test_cases = challenge.get("test_cases", [])
+    return {
+        "status": "unsupported",
+        "compiler_output": "Runner for this language is not enabled yet.",
+        "results": [],
+        "passed_count": 0,
+        "total_count": len(test_cases),
+    }

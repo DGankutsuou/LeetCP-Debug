@@ -55,7 +55,7 @@
     const raw = String(lang || "").trim().toLowerCase();
     if (raw === "c") return "c";
     if (["asm", "asm_x86_64", "x86_64", "x86-64", "assembly", "nasm"].includes(raw)) {
-      return "asm";
+      return "asm_x86_64";
     }
     if (["python", "py", "python3"].includes(raw)) return "python";
     return raw;
@@ -64,7 +64,7 @@
   function formatLanguageLabel(lang) {
     const norm = normalizeLanguage(lang);
     if (norm === "c") return "C";
-    if (norm === "asm") return "ASM x86_64";
+    if (norm === "asm_x86_64") return "ASM x86_64";
     if (norm === "python") return "Python";
     return String(lang || "Unknown").toUpperCase();
   }
@@ -79,7 +79,7 @@
     const norm = normalizeLanguage(lang);
     if (norm === "c") return "c";
     if (norm === "python") return "python";
-    if (norm === "asm") return "asm";
+    if (norm === "asm_x86_64") return "asm_x86_64";
     return "plaintext";
   }
 
@@ -187,44 +187,56 @@
     fallbackTextarea = textarea;
   }
 
-  function registerAsmLanguage(monaco) {
-    if (monaco.languages.getLanguages().some((l) => l.id === "asm")) {
+  function registerAsmX8664Language(monaco) {
+    if (monaco.languages.getLanguages().some((l) => l.id === "asm_x86_64")) {
       return;
     }
-    monaco.languages.register({ id: "asm" });
-    monaco.languages.setMonarchTokensProvider("asm", {
+    monaco.languages.register({ id: "asm_x86_64" });
+    monaco.languages.setMonarchTokensProvider("asm_x86_64", {
       ignoreCase: true,
-      keywords: [
-        "mov", "movzx", "movsx", "lea", "add", "sub", "imul", "idiv", "mul", "div",
-        "inc", "dec", "neg", "and", "or", "xor", "not", "shl", "shr", "sar", "sal",
-        "cmp", "test", "jmp", "je", "jne", "jz", "jnz", "jg", "jge", "jl", "jle",
-        "ja", "jae", "jb", "jbe", "call", "ret", "push", "pop", "syscall", "nop",
-        "cqo", "cdq", "cmove", "cmovne", "cmovg", "cmovl", "setl", "setg", "sete",
+      instructions: [
+        "mov", "movzx", "movsx", "movsxd", "lea", "add", "sub", "imul", "idiv",
+        "mul", "div", "inc", "dec", "neg", "and", "or", "xor", "not", "shl",
+        "shr", "sar", "sal", "rol", "ror", "cmp", "test", "jmp", "je", "jne",
+        "jz", "jnz", "jg", "jge", "jl", "jle", "ja", "jae", "jb", "jbe", "js",
+        "jns", "ret", "call", "push", "pop", "syscall", "nop", "cqo", "cdq",
+        "cmove", "cmovne", "cmovg", "cmovge", "cmovl", "cmovle", "sete",
+        "setne", "setg", "setge", "setl", "setle", "xchg",
       ],
       registers: [
-        "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp",
+        "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rsp", "rbp", "rip",
         "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
-        "eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp",
+        "eax", "ebx", "ecx", "edx", "esi", "edi", "esp", "ebp",
         "r8d", "r9d", "r10d", "r11d", "r12d", "r13d", "r14d", "r15d",
-        "ax", "bx", "cx", "dx", "al", "bl", "cl", "dl", "sil", "dil",
+        "ax", "bx", "cx", "dx", "si", "di", "sp", "bp",
+        "r8w", "r9w", "r10w", "r11w", "r12w", "r13w", "r14w", "r15w",
+        "al", "ah", "bl", "bh", "cl", "ch", "dl", "dh", "sil", "dil", "spl", "bpl",
+        "r8b", "r9b", "r10b", "r11b", "r12b", "r13b", "r14b", "r15b",
+      ],
+      directives: [
+        "section", "global", "extern", "default", "rel", "bits", "equ",
+        "db", "dw", "dd", "dq", "resb", "resw", "resd", "resq",
+        "byte", "word", "dword", "qword", "ptr",
       ],
       tokenizer: {
         root: [
-          [/[;#].*$/, "comment"],
-          [/^\s*\.[a-zA-Z_][\w.]*/, "meta.directive"],
+          [/;.*$/, "comment"],
           [/^\s*[a-zA-Z_.$][\w.$]*:/, "type.identifier"],
-          [/\b(section|global|extern|db|dw|dd|dq|resb|resw|resd|resq|equ|byte|word|dword|qword|ptr)\b/, "meta.directive"],
+          [/\.[a-zA-Z_][\w.]*/, "meta.directive"],
           [/\b0x[0-9a-fA-F]+\b/, "number.hex"],
+          [/\b0b[01]+\b/, "number"],
           [/\b\d+\b/, "number"],
           [/"([^"\\]|\\.)*"/, "string"],
           [/'([^'\\]|\\.)*'/, "string"],
-          [/%?[a-zA-Z_]\w*/, {
+          [/[a-zA-Z_]\w*/, {
             cases: {
-              "@keywords": "keyword",
+              "@instructions": "keyword",
               "@registers": "variable.predefined",
+              "@directives": "meta.directive",
               "@default": "identifier",
             },
           }],
+          [/[\[\],+\-*]/, "delimiter"],
         ],
       },
     });
@@ -250,7 +262,7 @@
       ["vs/editor/editor.main"],
       () => {
         const monaco = window.monaco;
-        registerAsmLanguage(monaco);
+        registerAsmX8664Language(monaco);
 
         monaco.editor.defineTheme("leetcp-warm-dark", {
           base: "vs-dark",
@@ -264,8 +276,8 @@
             { token: "number", foreground: "d68224" },
             { token: "number.hex", foreground: "d68224" },
             { token: "type", foreground: "d4b589" },
-            { token: "type.identifier", foreground: "d4b589" },
-            { token: "variable.predefined", foreground: "c49a6c" },
+            { token: "type.identifier", foreground: "e0a96d", fontStyle: "bold" },
+            { token: "variable.predefined", foreground: "8bb096" },
             { token: "delimiter", foreground: "9e988c" },
             { token: "operator", foreground: "c9b99b" },
           ],
