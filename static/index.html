@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>leetCP Debug</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-title">leetCP</span>
+        <span class="brand-tag">DEBUG</span>
+      </div>
+
+      <div class="topbar-center" role="group" aria-label="Challenge Filters">
+        <div class="filter-group">
+          <label class="filter-label" for="language-filter">Lang</label>
+          <select id="language-filter" class="flat-select" aria-label="Filter by language">
+            <option value="all">All</option>
+            <option value="c">C</option>
+            <option value="asm">ASM x86_64</option>
+            <option value="python">Python</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="difficulty-filter">Diff</label>
+          <select id="difficulty-filter" class="flat-select" aria-label="Filter by difficulty">
+            <option value="all">All</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+          </select>
+        </div>
+
+        <div class="filter-group filter-group-challenge">
+          <label class="filter-label" for="challenge-select">Problem</label>
+          <select id="challenge-select" class="flat-select flat-select-wide" aria-label="Select challenge">
+            <option value="">Loading...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="stopwatch" class="stopwatch" title="Elapsed time" aria-live="off">00:00</div>
+        <button id="reset-btn" class="btn btn-secondary" type="button">Reset Code</button>
+        <button id="random-btn" class="btn btn-primary" type="button">Random</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left Pane: Assignment (42%) -->
+      <section class="pane pane-left" aria-label="Challenge Assignment">
+        <div id="assignment-content" class="assignment-content">
+          <div class="challenge-header">
+            <h1 id="challenge-title" class="challenge-title">Loading challenge...</h1>
+            <div class="badge-row">
+              <span id="badge-language" class="badge badge-lang"></span>
+              <span id="badge-difficulty" class="badge badge-diff"></span>
+            </div>
+          </div>
+
+          <section class="assignment-section">
+            <h2 class="section-heading">Problem Description</h2>
+            <p id="challenge-description" class="challenge-description"></p>
+          </section>
+
+          <section class="assignment-section">
+            <h2 class="section-heading">Expected Test Cases</h2>
+            <div id="test-cases-list" class="test-cases-list"></div>
+          </section>
+
+          <section id="hint-section" class="assignment-section">
+            <button
+              id="hint-toggle-btn"
+              class="btn btn-secondary btn-sm"
+              type="button"
+              aria-expanded="false"
+              aria-controls="hint-box"
+            >
+              Show Hint
+            </button>
+            <div id="hint-box" class="hint-box" hidden></div>
+          </section>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <h2 id="empty-state-title" class="empty-state-title">No Matching Challenges</h2>
+          <p id="empty-state-message" class="empty-state-message">
+            No challenges match the selected language and difficulty filters.
+          </p>
+        </div>
+      </section>
+
+      <!-- Right Pane: Editor & Results (58%) -->
+      <section class="pane pane-right" aria-label="Code Editor and Test Results">
+        <div class="editor-wrapper">
+          <div id="editor-container" class="editor-container"></div>
+        </div>
+
+        <div class="action-bar">
+          <div class="shortcut-hint">
+            <kbd class="kbd">Ctrl</kbd><span class="kbd-sep">+</span><kbd class="kbd">Enter</kbd>
+            <span>to Run</span>
+          </div>
+          <button id="run-btn" class="btn btn-primary" type="button">Run &amp; Validate</button>
+        </div>
+
+        <div class="results-pane">
+          <div class="results-header">
+            <span class="results-title">Test Results</span>
+            <span id="results-meta" class="results-meta"></span>
+          </div>
+          <div id="results-output" class="results-output">
+            <p class="results-idle">Click "Run &amp; Validate" or press Ctrl+Enter to test your fix.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Monaco Editor AMD Loader via jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "id": "c_easy_01",
+  "title": "Equal or Not?",
+  "language": "c",
+  "difficulty": "easy",
+  "description": "Read two integers a and b. Print EQUAL if they are the same, otherwise print NOT EQUAL. Fix the bug in the condition.",
+  "hint": "Look closely at the operator inside the if statement: assignment vs comparison.",
+  "broken_code": "#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    if (a = b) {\n        printf(\"EQUAL\\n\");\n    } else {\n        printf(\"NOT EQUAL\\n\");\n    }\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n\nint main() {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    if (a == b) {\n        printf(\"EQUAL\\n\");\n    } else {\n        printf(\"NOT EQUAL\\n\");\n    }\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "4 4\n",
+      "expected": "EQUAL"
+    },
+    {
+      "input": "3 5\n",
+      "expected": "NOT EQUAL"
+    },
+    {
+      "input": "0 0\n",
+      "expected": "EQUAL"
+    }
+  ]
+}
