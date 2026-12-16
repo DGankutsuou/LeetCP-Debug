@@ -1,0 +1,24 @@
+{
+  "id": "c_med_02",
+  "title": "Reverse a String",
+  "language": "c",
+  "difficulty": "medium",
+  "description": "Read a single word (no spaces) and print it reversed. Fix the bug in the reversal loop.",
+  "hint": "Trace what happens after i passes the midpoint of the string.",
+  "broken_code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[256];\n    scanf(\"%255s\", s);\n    int len = (int)strlen(s);\n    for (int i = 0; i < len; i++) {\n        char tmp = s[i];\n        s[i] = s[len - 1 - i];\n        s[len - 1 - i] = tmp;\n    }\n    printf(\"%s\\n\", s);\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[256];\n    scanf(\"%255s\", s);\n    int len = (int)strlen(s);\n    for (int i = 0; i < len / 2; i++) {\n        char tmp = s[i];\n        s[i] = s[len - 1 - i];\n        s[len - 1 - i] = tmp;\n    }\n    printf(\"%s\\n\", s);\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "leetCP\n",
+      "expected": "PCteel"
+    },
+    {
+      "input": "hello\n",
+      "expected": "olleh"
+    },
+    {
+      "input": "ab\n",
+      "expected": "ba"
+    }
+  ]
+}

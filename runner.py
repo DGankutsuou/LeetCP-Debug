@@ -8,11 +8,13 @@ from pathlib import Path
 from typing import Any
 
 COMPILE_TIMEOUT_SEC = 5.0
+PYTHON_SYNTAX_TIMEOUT_SEC = 3.0
 RUN_TIMEOUT_SEC = 2.0
 
 CPU_SOFT_LIMIT_SEC = 2
 CPU_HARD_LIMIT_SEC = 3
-MEMORY_LIMIT_BYTES = 256 * 1024 * 1024  # 256 MB
+MEMORY_LIMIT_BYTES = 256 * 1024 * 1024  # 256 MB (C / native x86_64 ASM)
+PYTHON_MEMORY_LIMIT_BYTES = 512 * 1024 * 1024  # 512 MB (Python interpreter)
 FILE_SIZE_LIMIT_BYTES = 1 * 1024 * 1024  # 1 MB
 
 MAX_COMPILER_OUTPUT_CHARS = 4000
@@ -40,14 +42,14 @@ def _read_truncated_file(path: Path, char_limit: int) -> str:
     return _truncate(text, char_limit)
 
 
-def _make_resource_limiter(apply_as_limit: bool):
+def _make_resource_limiter(memory_limit_bytes: int | None):
     def _apply_limits() -> None:
         resource.setrlimit(
             resource.RLIMIT_CPU, (CPU_SOFT_LIMIT_SEC, CPU_HARD_LIMIT_SEC)
         )
-        if apply_as_limit:
+        if memory_limit_bytes is not None:
             resource.setrlimit(
-                resource.RLIMIT_AS, (MEMORY_LIMIT_BYTES, MEMORY_LIMIT_BYTES)
+                resource.RLIMIT_AS, (memory_limit_bytes, memory_limit_bytes)
             )
         resource.setrlimit(
             resource.RLIMIT_FSIZE, (FILE_SIZE_LIMIT_BYTES, FILE_SIZE_LIMIT_BYTES)
@@ -91,13 +93,13 @@ def _execute_test_cases(
     tmpdir: str,
     test_cases: list[dict[str, Any]],
     compiler_warnings: str,
-    apply_as_limit: bool,
+    memory_limit_bytes: int | None,
 ) -> dict[str, Any]:
     tmp_path = Path(tmpdir)
     total_count = len(test_cases)
     results: list[dict[str, Any]] = []
     passed_count = 0
-    limiter = _make_resource_limiter(apply_as_limit=apply_as_limit)
+    limiter = _make_resource_limiter(memory_limit_bytes=memory_limit_bytes)
 
     for idx, tc in enumerate(test_cases, start=1):
         tc_input = str(tc.get("input", ""))
@@ -230,7 +232,7 @@ def _run_c(challenge: dict[str, Any], code: str) -> dict[str, Any]:
             tmpdir=tmpdir,
             test_cases=test_cases,
             compiler_warnings=compiler_warnings,
-            apply_as_limit=True,
+            memory_limit_bytes=MEMORY_LIMIT_BYTES,
         )
 
 
@@ -332,17 +334,61 @@ def _run_asm_x86_64(challenge: dict[str, Any], code: str) -> dict[str, Any]:
                 or "qemu-x86_64-static"
             )
             run_cmd = [qemu_bin, "./solution"]
-            apply_as_limit = False  # QEMU reserves large virtual address space on startup
+            mem_limit = None  # QEMU reserves large virtual address space on startup
         else:
             run_cmd = ["./solution"]
-            apply_as_limit = True
+            mem_limit = MEMORY_LIMIT_BYTES
 
         return _execute_test_cases(
             run_cmd=run_cmd,
             tmpdir=tmpdir,
             test_cases=test_cases,
             compiler_warnings=compiler_warnings,
-            apply_as_limit=apply_as_limit,
+            memory_limit_bytes=mem_limit,
+        )
+
+
+def _run_python(challenge: dict[str, Any], code: str) -> dict[str, Any]:
+    test_cases = challenge.get("test_cases", [])
+    total_count = len(test_cases)
+
+    with tempfile.TemporaryDirectory(prefix="leetcp_py_") as tmpdir:
+        tmp_path = Path(tmpdir)
+        (tmp_path / "solution.py").write_text(code, encoding="utf-8")
+
+        # Syntax check first so syntax errors show once cleanly
+        try:
+            syntax_proc = subprocess.run(
+                ["python3", "-m", "py_compile", "solution.py"],
+                cwd=tmpdir,
+                capture_output=True,
+                text=True,
+                timeout=PYTHON_SYNTAX_TIMEOUT_SEC,
+            )
+        except FileNotFoundError:
+            return _compile_error_response(
+                "Required interpreter 'python3' is not installed on the server.",
+                total_count,
+            )
+        except subprocess.TimeoutExpired:
+            return _compile_error_response(
+                "Python syntax check timed out (3s).", total_count
+            )
+
+        syntax_stderr = syntax_proc.stderr or ""
+        if syntax_proc.returncode != 0:
+            error_output = (
+                syntax_stderr if syntax_stderr.strip() else (syntax_proc.stdout or "")
+            )
+            return _compile_error_response(error_output, total_count)
+
+        compiler_warnings = _truncate(syntax_stderr, MAX_COMPILER_OUTPUT_CHARS)
+        return _execute_test_cases(
+            run_cmd=["python3", "-I", "solution.py"],
+            tmpdir=tmpdir,
+            test_cases=test_cases,
+            compiler_warnings=compiler_warnings,
+            memory_limit_bytes=PYTHON_MEMORY_LIMIT_BYTES,
         )
 
 
@@ -352,6 +398,8 @@ def run_challenge(challenge: dict[str, Any], code: str) -> dict[str, Any]:
         return _run_c(challenge, code)
     if lang == "asm_x86_64":
         return _run_asm_x86_64(challenge, code)
+    if lang == "python":
+        return _run_python(challenge, code)
 
     test_cases = challenge.get("test_cases", [])
     return {

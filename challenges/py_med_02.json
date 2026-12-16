@@ -1,0 +1,24 @@
+{
+  "id": "py_med_02",
+  "title": "Remove Negatives",
+  "language": "python",
+  "difficulty": "medium",
+  "description": "Read space-separated integers on one line and print only the non-negative numbers (>= 0) separated by spaces. Fix the list mutation bug.",
+  "hint": "Removing elements from a list while iterating over it shifts indices and skips consecutive negative values. Build a new filtered list instead.",
+  "broken_code": "nums = list(map(int, input().split()))\nfor x in nums:\n    if x < 0:\n        nums.remove(x)\nprint(\" \".join(map(str, nums)))",
+  "solution_code": "nums = list(map(int, input().split()))\nresult = [x for x in nums if x >= 0]\nprint(\" \".join(map(str, result)))",
+  "test_cases": [
+    {
+      "input": "1 -2 -3 4 -5 -6 7\n",
+      "expected": "1 4 7"
+    },
+    {
+      "input": "-1 -2 -3 0\n",
+      "expected": "0"
+    },
+    {
+      "input": "5 -1 2\n",
+      "expected": "5 2"
+    }
+  ]
+}

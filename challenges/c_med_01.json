@@ -1,0 +1,24 @@
+{
+  "id": "c_med_01",
+  "title": "Broken Swap",
+  "language": "c",
+  "difficulty": "medium",
+  "description": "Read two integers a and b, call swap, and print them swapped (b a). Fix swap so it modifies the caller's variables.",
+  "hint": "C passes arguments by value by default. Pass pointers (int *) and dereference them inside swap.",
+  "broken_code": "#include <stdio.h>\n\nvoid swap(int a, int b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    swap(a, b);\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    swap(&a, &b);\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "3 9\n",
+      "expected": "9 3"
+    },
+    {
+      "input": "-1 5\n",
+      "expected": "5 -1"
+    },
+    {
+      "input": "0 7\n",
+      "expected": "7 0"
+    }
+  ]
+}

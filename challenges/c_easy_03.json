@@ -1,0 +1,24 @@
+{
+  "id": "c_easy_03",
+  "title": "Average of Two",
+  "language": "c",
+  "difficulty": "easy",
+  "description": "Read two integers a and b, and print their exact average to 1 decimal place (%.1f). Fix the division bug.",
+  "hint": "Dividing two int values in C performs integer division before converting to double.",
+  "broken_code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    double avg = (a + b) / 2;\n    printf(\"%.1f\\n\", avg);\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    double avg = (a + b) / 2.0;\n    printf(\"%.1f\\n\", avg);\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "3 4\n",
+      "expected": "3.5"
+    },
+    {
+      "input": "5 2\n",
+      "expected": "3.5"
+    },
+    {
+      "input": "4 6\n",
+      "expected": "5.0"
+    }
+  ]
+}

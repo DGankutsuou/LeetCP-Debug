@@ -1,0 +1,24 @@
+{
+  "id": "py_med_01",
+  "title": "Find Maximum",
+  "language": "python",
+  "difficulty": "medium",
+  "description": "Read space-separated integers on one line and print the largest one. Fix the bug that breaks when all numbers are negative.",
+  "hint": "Look at the initial value of best before the loop starts.",
+  "broken_code": "nums = list(map(int, input().split()))\nbest = 0\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+  "solution_code": "nums = list(map(int, input().split()))\nbest = nums[0]\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+  "test_cases": [
+    {
+      "input": "-5 -2 -9\n",
+      "expected": "-2"
+    },
+    {
+      "input": "-10 -1 -3\n",
+      "expected": "-1"
+    },
+    {
+      "input": "3 8 2\n",
+      "expected": "8"
+    }
+  ]
+}

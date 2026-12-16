@@ -1,0 +1,25 @@
+{
+  "id": "asm_easy_02",
+  "title": "Max of Two (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "easy",
+  "description": "Fix the x86_64 Intel Assembly function `max_num(long a, long b)` so it returns the larger of `a` (`rdi`) and `b` (`rsi`) in `rax`.",
+  "hint": "Check the conditional jump instruction after `cmp rdi, rsi`: less-than vs greater-than.",
+  "broken_code": "global max_num\nsection .text\n\n; long max_num(long a, long b)\n; rdi = a, rsi = b -> return max(a, b) in rax\nmax_num:\n    mov rax, rsi\n    cmp rdi, rsi\n    jl .a_is_max\n    ret\n.a_is_max:\n    mov rax, rdi\n    ret",
+  "solution_code": "global max_num\nsection .text\n\n; long max_num(long a, long b)\n; rdi = a, rsi = b -> return max(a, b) in rax\nmax_num:\n    mov rax, rsi\n    cmp rdi, rsi\n    jg .a_is_max\n    ret\n.a_is_max:\n    mov rax, rdi\n    ret",
+  "driver_c": "#include <stdio.h>\nextern long max_num(long a, long b);\nint main(void) {\n    long a, b;\n    if (scanf(\"%ld %ld\", &a, &b) != 2) return 1;\n    printf(\"%ld\\n\", max_num(a, b));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "3 9\n",
+      "expected": "9"
+    },
+    {
+      "input": "12 4\n",
+      "expected": "12"
+    },
+    {
+      "input": "-5 -2\n",
+      "expected": "-2"
+    }
+  ]
+}
