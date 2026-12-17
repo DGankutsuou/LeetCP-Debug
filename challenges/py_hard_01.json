@@ -1,0 +1,24 @@
+{
+  "id": "py_hard_01",
+  "title": "Late-Binding Lambdas",
+  "language": "python",
+  "difficulty": "hard",
+  "description": "Read n and x, build a list of n multiplier functions (multiplying by 1, 2, ..., n), apply each to x, and print the space-separated results. Fix the closure late-binding bug.",
+  "hint": "Lambdas created inside a loop capture the loop variable by reference. Bind the current value of i with a default argument: lambda v, i=i: v * i.",
+  "broken_code": "n, x = map(int, input().split())\nfuncs = []\nfor i in range(1, n + 1):\n    funcs.append(lambda v: v * i)\nresults = [fn(x) for fn in funcs]\nprint(\" \".join(map(str, results)))",
+  "solution_code": "n, x = map(int, input().split())\nfuncs = []\nfor i in range(1, n + 1):\n    funcs.append(lambda v, i=i: v * i)\nresults = [fn(x) for fn in funcs]\nprint(\" \".join(map(str, results)))",
+  "test_cases": [
+    {
+      "input": "4 3\n",
+      "expected": "3 6 9 12"
+    },
+    {
+      "input": "3 5\n",
+      "expected": "5 10 15"
+    },
+    {
+      "input": "2 10\n",
+      "expected": "10 20"
+    }
+  ]
+}

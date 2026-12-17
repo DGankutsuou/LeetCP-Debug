@@ -1,0 +1,25 @@
+{
+  "id": "asm_med_01",
+  "title": "Sum Array (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "medium",
+  "description": "Fix the x86_64 Intel Assembly function `sum_array(long *arr, long n)` (`rdi = arr`, `rsi = n`) so it returns the sum of all `n` 64-bit `long` elements in `rax` (returning `0` when `n == 0`). Fix the pointer stride bug.",
+  "hint": "Each 64-bit `long` on x86_64 Linux occupies 8 bytes, not 4.",
+  "broken_code": "global sum_array\nsection .text\n\n; long sum_array(long *arr, long n)\n; rdi = arr, rsi = n -> return sum in rax\nsum_array:\n    xor rax, rax\n.loop:\n    cmp rsi, 0\n    jle .done\n    add rax, [rdi]\n    add rdi, 4\n    dec rsi\n    jmp .loop\n.done:\n    ret",
+  "solution_code": "global sum_array\nsection .text\n\n; long sum_array(long *arr, long n)\n; rdi = arr, rsi = n -> return sum in rax\nsum_array:\n    xor rax, rax\n.loop:\n    cmp rsi, 0\n    jle .done\n    add rax, [rdi]\n    add rdi, 8\n    dec rsi\n    jmp .loop\n.done:\n    ret",
+  "driver_c": "#include <stdio.h>\nextern long sum_array(long *arr, long n);\nint main(void) {\n    long n = 0;\n    if (scanf(\"%ld\", &n) != 1) return 1;\n    long arr[1024];\n    for (long i = 0; i < n; i++) {\n        if (scanf(\"%ld\", &arr[i]) != 1) return 1;\n    }\n    printf(\"%ld\\n\", sum_array(arr, n));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "3\n10 20 30\n",
+      "expected": "60"
+    },
+    {
+      "input": "4\n-5 5 12 -2\n",
+      "expected": "10"
+    },
+    {
+      "input": "1\n42\n",
+      "expected": "42"
+    }
+  ]
+}

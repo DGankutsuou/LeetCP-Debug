@@ -1,0 +1,24 @@
+{
+  "id": "c_hard_03",
+  "title": "qsort Comparator Bug",
+  "language": "c",
+  "difficulty": "hard",
+  "description": "Read n and n signed 32-bit integers, sort them in ascending order using qsort, and print them separated by spaces. Fix the comparator overflow bug.",
+  "hint": "Subtracting two extreme 32-bit signed integers like 2000000000 - (-2000000000) overflows int. Compare with relational operators instead.",
+  "broken_code": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_asc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return x - y;\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int arr[1000];\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &arr[i]);\n    }\n    qsort(arr, (size_t)n, sizeof(int), cmp_asc);\n    for (int i = 0; i < n; i++) {\n        printf(\"%d%s\", arr[i], i + 1 < n ? \" \" : \"\");\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_asc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x > y) - (x < y);\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int arr[1000];\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &arr[i]);\n    }\n    qsort(arr, (size_t)n, sizeof(int), cmp_asc);\n    for (int i = 0; i < n; i++) {\n        printf(\"%d%s\", arr[i], i + 1 < n ? \" \" : \"\");\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "2\n2000000000 -2000000000\n",
+      "expected": "-2000000000 2000000000"
+    },
+    {
+      "input": "3\n2000000000 0 -2000000000\n",
+      "expected": "-2000000000 0 2000000000"
+    },
+    {
+      "input": "4\n5 -3 2 -1\n",
+      "expected": "-3 -1 2 5"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "asm_hard_02",
+  "title": "Recursive Factorial (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "hard",
+  "description": "Fix the recursive x86_64 Intel Assembly function `rec_fact(long n)` (`rdi = n`) so it returns `n!` in `rax` without crashing. Fix the unbalanced stack bug.",
+  "hint": "Check the base case (`cmp rdi, 1; jle .base`) before pushing `rdi`, so `.base` returns to the saved return address rather than popping `rdi` as the return address.",
+  "broken_code": "global rec_fact\nsection .text\n\n; long rec_fact(long n)\n; rdi = n -> return n! in rax\nrec_fact:\n    push rdi\n    cmp rdi, 1\n    jle .base\n    dec rdi\n    call rec_fact\n    pop rdi\n    imul rax, rdi\n    ret\n.base:\n    mov rax, 1\n    ret",
+  "solution_code": "global rec_fact\nsection .text\n\n; long rec_fact(long n)\n; rdi = n -> return n! in rax\nrec_fact:\n    cmp rdi, 1\n    jle .base\n    push rdi\n    dec rdi\n    call rec_fact\n    pop rdi\n    imul rax, rdi\n    ret\n.base:\n    mov rax, 1\n    ret",
+  "driver_c": "#include <stdio.h>\nextern long rec_fact(long n);\nint main(void) {\n    long n = 0;\n    if (scanf(\"%ld\", &n) != 1) return 1;\n    printf(\"%ld\\n\", rec_fact(n));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "5\n",
+      "expected": "120"
+    },
+    {
+      "input": "1\n",
+      "expected": "1"
+    },
+    {
+      "input": "0\n",
+      "expected": "1"
+    }
+  ]
+}

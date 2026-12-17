@@ -1,0 +1,25 @@
+{
+  "id": "asm_med_03",
+  "title": "String Length (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "medium",
+  "description": "Fix the x86_64 Intel Assembly function `my_strlen(const char *s)` (`rdi = s`) so it returns the length of the null-terminated string in `rax`. Fix the loop bug that skips the first character.",
+  "hint": "Check `cmp byte [rdi + rax], 0` before incrementing `rax`, otherwise index 0 (including an empty string's null terminator) is skipped.",
+  "broken_code": "global my_strlen\nsection .text\n\n; long my_strlen(const char *s)\n; rdi = s -> return length in rax\nmy_strlen:\n    xor rax, rax\n.loop:\n    inc rax\n    cmp byte [rdi + rax], 0\n    je .done\n    jmp .loop\n.done:\n    ret",
+  "solution_code": "global my_strlen\nsection .text\n\n; long my_strlen(const char *s)\n; rdi = s -> return length in rax\nmy_strlen:\n    xor rax, rax\n.loop:\n    cmp byte [rdi + rax], 0\n    je .done\n    inc rax\n    jmp .loop\n.done:\n    ret",
+  "driver_c": "#include <stdio.h>\n#include <string.h>\nextern long my_strlen(const char *s);\nint main(void) {\n    char buf[256] = {0};\n    if (fgets(buf, sizeof(buf), stdin) == NULL) {\n        buf[0] = '\\0';\n    } else {\n        size_t n = strlen(buf);\n        while (n > 0 && (buf[n - 1] == '\\n' || buf[n - 1] == '\\r')) {\n            buf[--n] = '\\0';\n        }\n    }\n    printf(\"%ld\\n\", my_strlen(buf));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "hello\n",
+      "expected": "5"
+    },
+    {
+      "input": "a\n",
+      "expected": "1"
+    },
+    {
+      "input": "\n",
+      "expected": "0"
+    }
+  ]
+}

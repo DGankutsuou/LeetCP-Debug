@@ -1,0 +1,25 @@
+{
+  "id": "asm_hard_01",
+  "title": "Caller-Saved Clobber (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "hard",
+  "description": "Fix `compute_with_helper(long x)` (`rdi = x`) so it returns `x + helper()` in `rax` without modifying `helper`. The `helper` function follows the x86_64 System V ABI: it returns `10` in `rax` and overwrites all caller-saved registers.",
+  "hint": "`rcx` is caller-saved and clobbered by `helper`. Preserve `x` in a callee-saved register like `rbx` (saving/restoring it with `push rbx` / `pop rbx`, which also keeps the stack 16-byte aligned before `call helper`).",
+  "broken_code": "global compute_with_helper\nsection .text\n\n; Do not modify helper!\n; Returns 10 in rax and clobbers caller-saved registers.\nhelper:\n    mov rcx, 999\n    mov rdx, 999\n    mov rsi, 999\n    mov rdi, 999\n    mov r8,  999\n    mov r9,  999\n    mov r10, 999\n    mov r11, 999\n    mov rax, 10\n    ret\n\n; long compute_with_helper(long x)\n; rdi = x -> return x + helper() in rax\ncompute_with_helper:\n    sub rsp, 8\n    mov rcx, rdi\n    call helper\n    add rax, rcx\n    add rsp, 8\n    ret",
+  "solution_code": "global compute_with_helper\nsection .text\n\n; Do not modify helper!\n; Returns 10 in rax and clobbers caller-saved registers.\nhelper:\n    mov rcx, 999\n    mov rdx, 999\n    mov rsi, 999\n    mov rdi, 999\n    mov r8,  999\n    mov r9,  999\n    mov r10, 999\n    mov r11, 999\n    mov rax, 10\n    ret\n\n; long compute_with_helper(long x)\n; rdi = x -> return x + helper() in rax\ncompute_with_helper:\n    push rbx\n    mov rbx, rdi\n    call helper\n    add rax, rbx\n    pop rbx\n    ret",
+  "driver_c": "#include <stdio.h>\nextern long compute_with_helper(long x);\nint main(void) {\n    long x = 0;\n    if (scanf(\"%ld\", &x) != 1) return 1;\n    printf(\"%ld\\n\", compute_with_helper(x));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "5\n",
+      "expected": "15"
+    },
+    {
+      "input": "-3\n",
+      "expected": "7"
+    },
+    {
+      "input": "100\n",
+      "expected": "110"
+    }
+  ]
+}

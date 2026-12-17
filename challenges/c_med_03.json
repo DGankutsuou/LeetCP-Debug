@@ -1,0 +1,24 @@
+{
+  "id": "c_med_03",
+  "title": "Large Sum",
+  "language": "c",
+  "difficulty": "medium",
+  "description": "Read an integer n followed by n integers (each up to 10^9) and print their sum. Fix the integer overflow bug.",
+  "hint": "A 32-bit signed int overflows past 2,147,483,647. Use a 64-bit accumulator (long long) and matching printf specifier.",
+  "broken_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        scanf(\"%d\", &x);\n        sum += x;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    long long sum = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        scanf(\"%d\", &x);\n        sum += x;\n    }\n    printf(\"%lld\\n\", sum);\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "3\n1000000000 1000000000 1000000000\n",
+      "expected": "3000000000"
+    },
+    {
+      "input": "2\n2000000000 500000000\n",
+      "expected": "2500000000"
+    },
+    {
+      "input": "4\n1 2 3 4\n",
+      "expected": "10"
+    }
+  ]
+}

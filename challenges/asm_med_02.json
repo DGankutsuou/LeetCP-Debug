@@ -1,0 +1,25 @@
+{
+  "id": "asm_med_02",
+  "title": "Signed Division (ASM)",
+  "language": "asm_x86_64",
+  "difficulty": "medium",
+  "description": "Fix the x86_64 Intel Assembly function `div_signed(long a, long b)` (`rdi = a`, `rsi = b`) so it returns the signed integer quotient `a / b` in `rax`. Fix the bug that breaks negative dividends.",
+  "hint": "`idiv` divides the 128-bit signed integer `rdx:rax` by its operand. Sign-extend `rax` into `rdx` with `cqo` instead of zeroing `rdx`.",
+  "broken_code": "global div_signed\nsection .text\n\n; long div_signed(long a, long b)\n; rdi = a, rsi = b -> return a / b in rax\ndiv_signed:\n    mov rax, rdi\n    xor rdx, rdx\n    idiv rsi\n    ret",
+  "solution_code": "global div_signed\nsection .text\n\n; long div_signed(long a, long b)\n; rdi = a, rsi = b -> return a / b in rax\ndiv_signed:\n    mov rax, rdi\n    cqo\n    idiv rsi\n    ret",
+  "driver_c": "#include <stdio.h>\nextern long div_signed(long a, long b);\nint main(void) {\n    long a, b;\n    if (scanf(\"%ld %ld\", &a, &b) != 2) return 1;\n    printf(\"%ld\\n\", div_signed(a, b));\n    return 0;\n}\n",
+  "test_cases": [
+    {
+      "input": "-10 3\n",
+      "expected": "-3"
+    },
+    {
+      "input": "15 4\n",
+      "expected": "3"
+    },
+    {
+      "input": "-20 -6\n",
+      "expected": "3"
+    }
+  ]
+}

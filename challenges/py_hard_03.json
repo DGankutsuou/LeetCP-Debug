@@ -1,0 +1,24 @@
+{
+  "id": "py_hard_03",
+  "title": "Floating-Point Drift",
+  "language": "python",
+  "difficulty": "hard",
+  "description": "Read an integer n and a target decimal t. Add 0.1 exactly n times and print YES if the total equals t, otherwise print NO. Fix the binary floating-point comparison bug.",
+  "hint": "0.1 cannot be represented exactly in binary floating point (e.g., 0.1 + 0.1 + 0.1 != 0.3). Use math.isclose(..., abs_tol=1e-9) or decimal.Decimal.",
+  "broken_code": "parts = input().split()\nn = int(parts[0])\nt = float(parts[1])\n\ntotal = 0.0\nfor _ in range(n):\n    total += 0.1\n\nif total == t:\n    print(\"YES\")\nelse:\n    print(\"NO\")",
+  "solution_code": "import math\n\nparts = input().split()\nn = int(parts[0])\nt = float(parts[1])\n\ntotal = 0.0\nfor _ in range(n):\n    total += 0.1\n\nif math.isclose(total, t, abs_tol=1e-9):\n    print(\"YES\")\nelse:\n    print(\"NO\")",
+  "test_cases": [
+    {
+      "input": "3 0.3\n",
+      "expected": "YES"
+    },
+    {
+      "input": "10 1.0\n",
+      "expected": "YES"
+    },
+    {
+      "input": "3 0.4\n",
+      "expected": "NO"
+    }
+  ]
+}

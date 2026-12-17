@@ -1,0 +1,24 @@
+{
+  "id": "c_hard_01",
+  "title": "Last Element <= X",
+  "language": "c",
+  "difficulty": "hard",
+  "description": "Read a sorted array length n, n sorted integers, and a target x. Print the 0-based index of the last element <= x, or -1 if none exists. Fix the binary search infinite loop bug.",
+  "hint": "When updating l = mid in upper-bound binary search, rounding mid down with (l + r) / 2 loops forever when r == l + 1. Round mid up instead.",
+  "broken_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int a[1000];\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &a[i]);\n    }\n    int x;\n    scanf(\"%d\", &x);\n\n    if (n == 0 || a[0] > x) {\n        printf(\"-1\\n\");\n        return 0;\n    }\n\n    int l = 0, r = n - 1;\n    while (l < r) {\n        int mid = (l + r) / 2;\n        if (a[mid] <= x) {\n            l = mid;\n        } else {\n            r = mid - 1;\n        }\n    }\n    printf(\"%d\\n\", l);\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int a[1000];\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &a[i]);\n    }\n    int x;\n    scanf(\"%d\", &x);\n\n    if (n == 0 || a[0] > x) {\n        printf(\"-1\\n\");\n        return 0;\n    }\n\n    int l = 0, r = n - 1;\n    while (l < r) {\n        int mid = l + (r - l + 1) / 2;\n        if (a[mid] <= x) {\n            l = mid;\n        } else {\n            r = mid - 1;\n        }\n    }\n    printf(\"%d\\n\", l);\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "5\n1 3 5 7 9\n5\n",
+      "expected": "2"
+    },
+    {
+      "input": "4\n2 4 6 8\n1\n",
+      "expected": "-1"
+    },
+    {
+      "input": "3\n10 20 30\n25\n",
+      "expected": "1"
+    }
+  ]
+}

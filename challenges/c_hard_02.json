@@ -1,0 +1,24 @@
+{
+  "id": "c_hard_02",
+  "title": "Reverse Linked List",
+  "language": "c",
+  "difficulty": "hard",
+  "description": "Read n and n integers, build a singly linked list, reverse it in place with reverse(Node *head), print the reversed values separated by spaces, and free memory. Fix the bugs inside reverse().",
+  "hint": "Save curr->next before overwriting it with prev, and check which pointer holds the new head when the loop ends.",
+  "broken_code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int val;\n    struct Node *next;\n} Node;\n\nNode *reverse(Node *head) {\n    Node *prev = NULL;\n    Node *curr = head;\n    while (curr != NULL) {\n        curr->next = prev;\n        Node *next = curr->next;\n        prev = curr;\n        curr = next;\n    }\n    return curr;\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    Node *head = NULL;\n    Node *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        int v;\n        scanf(\"%d\", &v);\n        Node *node = malloc(sizeof(Node));\n        node->val = v;\n        node->next = NULL;\n        if (tail == NULL) {\n            head = tail = node;\n        } else {\n            tail->next = node;\n            tail = node;\n        }\n    }\n\n    head = reverse(head);\n\n    Node *curr = head;\n    while (curr != NULL) {\n        printf(\"%d%s\", curr->val, curr->next ? \" \" : \"\");\n        Node *next = curr->next;\n        free(curr);\n        curr = next;\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+  "solution_code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int val;\n    struct Node *next;\n} Node;\n\nNode *reverse(Node *head) {\n    Node *prev = NULL;\n    Node *curr = head;\n    while (curr != NULL) {\n        Node *next = curr->next;\n        curr->next = prev;\n        prev = curr;\n        curr = next;\n    }\n    return prev;\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    Node *head = NULL;\n    Node *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        int v;\n        scanf(\"%d\", &v);\n        Node *node = malloc(sizeof(Node));\n        node->val = v;\n        node->next = NULL;\n        if (tail == NULL) {\n            head = tail = node;\n        } else {\n            tail->next = node;\n            tail = node;\n        }\n    }\n\n    head = reverse(head);\n\n    Node *curr = head;\n    while (curr != NULL) {\n        printf(\"%d%s\", curr->val, curr->next ? \" \" : \"\");\n        Node *next = curr->next;\n        free(curr);\n        curr = next;\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+  "test_cases": [
+    {
+      "input": "4\n1 2 3 4\n",
+      "expected": "4 3 2 1"
+    },
+    {
+      "input": "1\n99\n",
+      "expected": "99"
+    },
+    {
+      "input": "3\n10 -5 2\n",
+      "expected": "2 -5 10"
+    }
+  ]
+}

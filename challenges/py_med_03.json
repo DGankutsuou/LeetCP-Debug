@@ -1,0 +1,24 @@
+{
+  "id": "py_med_03",
+  "title": "Mutable Default Bucket",
+  "language": "python",
+  "difficulty": "medium",
+  "description": "Read g (number of groups), followed by g lines of space-separated words. Call helper add_group(words, bucket=...) to return each group as a list and print each group joined by ',' on its own line. Fix the mutable default argument bug.",
+  "hint": "Default parameter values in Python are evaluated once at function definition time. Use bucket=None and create a fresh list inside the function.",
+  "broken_code": "def add_group(words, bucket=[]):\n    for w in words:\n        bucket.append(w)\n    return bucket\n\n\ng = int(input())\nfor _ in range(g):\n    words = input().split()\n    group = add_group(words)\n    print(\",\".join(group))",
+  "solution_code": "def add_group(words, bucket=None):\n    if bucket is None:\n        bucket = []\n    for w in words:\n        bucket.append(w)\n    return bucket\n\n\ng = int(input())\nfor _ in range(g):\n    words = input().split()\n    group = add_group(words)\n    print(\",\".join(group))",
+  "test_cases": [
+    {
+      "input": "2\napple banana\ncherry\n",
+      "expected": "apple,banana\ncherry"
+    },
+    {
+      "input": "3\nred\ngreen blue\nyellow\n",
+      "expected": "red\ngreen,blue\nyellow"
+    },
+    {
+      "input": "2\na b\nc d\n",
+      "expected": "a,b\nc,d"
+    }
+  ]
+}
