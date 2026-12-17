@@ -13,7 +13,7 @@
 
 ---
 
-**Overview (`README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · [Quick Start](#quick-start-run-locally) · [Challenge Index](#the-27-challenge-arena)
+**Overview (`README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · [Offline Deep Dive (`docs/project-deep-dive.html`)](docs/project-deep-dive.html) · [Quick Start](#quick-start-run-locally) · [Challenge Index](#the-27-challenge-arena)
 
 </div>
 
@@ -88,45 +88,46 @@ For the complete request sequence diagram, API schemas, System V AMD64 ABI notes
 
 ### Option A: Docker (Recommended)
 
+Use the included [`Makefile`](Makefile) (or raw Docker commands below):
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/DGankutsuou/LeetCP-Debug.git
 cd LeetCP-Debug
 
-# 2. Build the multi-arch image (ubuntu:24.04)
-docker build -t leetcp-debug .
+# 2. Build the multi-arch image and start the container on http://127.0.0.1:8000
+make all
 
-# 3. Run the container with safe local resource caps
-docker run -d \
-  --name leetcp-debug \
-  --memory=2g \
-  --cpus=2 \
-  --pids-limit=256 \
-  -p 8000:8000 \
-  leetcp-debug
-
-# 4. Verify the backend is responding (expects HTTP 200 and 27 challenges)
-curl -s -o /dev/null -w "GET / -> HTTP %{http_code}\n" http://localhost:8000/
-curl -s http://localhost:8000/api/challenges | python3 -c "import json,sys; print(len(json.load(sys.stdin)), 'challenges loaded')"
+# 3. Verify all 27 challenges inside the running container
+make verify
 ```
 
-Open **[http://localhost:8000](http://localhost:8000)** in your browser and start debugging.
-
 <details>
-<summary>Stop, inspect logs, or rebuild the Docker container</summary>
+<summary>Makefile lifecycle shortcuts &amp; raw Docker equivalents</summary>
+
+| Make Command | What It Does |
+| :--- | :--- |
+| `make up` | Replace and start container on `http://127.0.0.1:8000` (override with `PORT=8080 BIND=0.0.0.0`) |
+| `make stop` / `make start` | Stop or resume the existing container without rebuilding |
+| `make verify` | Run `verify_challenges.py` across all 27 challenges (uses running container or local `.venv`) |
+| `make dev` | Start local Uvicorn with `--reload` using `.venv` (after `make dev-setup`) |
+| `make clean` | Remove container &amp; local `__pycache__`/`*.pyc`/`*.o` clutter (keeps image &amp; `.venv`) |
+| `make fclean` | Full clean: also remove Docker image and `.venv` |
+| `make re` | Full rebuild from scratch (`fclean` + `build` + `up`) |
+| `make help` | List every available target and configurable variable |
+
+Raw Docker commands:
 
 ```bash
-# View server logs
-docker logs -f leetcp-debug
-
-# Stop and remove the running container
-docker rm -f leetcp-debug
-
-# Rebuild after editing challenges or code
 docker build -t leetcp-debug .
+docker run -d --name leetcp-debug --memory=2g --cpus=2 --pids-limit=256 -p 127.0.0.1:8000:8000 leetcp-debug
+docker logs -f leetcp-debug
+docker rm -f leetcp-debug
 ```
 
 </details>
+
+Open **[http://localhost:8000](http://localhost:8000)** in your browser and start debugging.
 
 ### Option B: Native Local Setup (Linux / WSL2)
 
@@ -211,8 +212,10 @@ LeetCP-Debug/
 ├── runner.py                # Isolated C, ASM x86_64 (native & QEMU), and Python runner
 ├── verify_challenges.py     # Automated verifier testing broken & solution code for all 27 JSONs
 ├── requirements.txt         # Minimal Python dependencies (fastapi, uvicorn)
+├── Makefile                 # Docker & local dev lifecycle targets (build, up, verify, dev, clean, fclean, re)
 ├── Dockerfile               # Multi-arch ubuntu:24.04 image (non-root runner user, port 8000)
-├── .dockerignore            # Excludes .venv, __pycache__, *.pyc, .git from build context
+├── .dockerignore            # Excludes .venv, __pycache__, *.pyc, .git, docs from build context
+├── .gitignore               # Ignores .venv/, bytecode, .env, and local private notes
 ├── challenges/              # 27 self-contained challenge JSON files (9 C, 9 Python, 9 ASM)
 │   ├── asm_{easy,med,hard}_0{1..3}.json
 │   ├── c_{easy,med,hard}_0{1..3}.json
@@ -220,7 +223,10 @@ LeetCP-Debug/
 ├── static/
 │   ├── index.html           # 100vh split-pane shell (42% assignment / 58% editor & results)
 │   ├── style.css            # Strictly flat 2D warm dark anti-eye-strain stylesheet
-│   └── app.js               # Monaco loader, asm_x86_64 grammar, filters, timer, /api/run UI
+│   ├── app.js               # Monaco loader, asm_x86_64 grammar, filters, timer, /api/run UI
+│   └── favicon.webp         # Website icon served at /static/favicon.webp and /favicon.ico
+├── docs/
+│   └── project-deep-dive.html # Interactive offline Architecture & Engineering Deep Dive (no CDN)
 ├── README.md                # Project overview & quick start (this file)
 ├── USR_README.md            # Player handbook & club booth volunteer playbook
 └── DEV_README.md            # Engineering architecture, API spec & challenge authoring guide
@@ -260,6 +266,7 @@ docker exec leetcp-debug /app/.venv/bin/python /app/verify_challenges.py
 
 - **Playing or staffing a club booth?** Read the **[User & Booth Guide (`USR_README.md`)](USR_README.md)** for interface walkthroughs, verdict explanations, language cheat cards, themed progression routes, and the volunteer booth playbook.
 - **Contributing code or authoring new bugs?** Read the **[Developer Guide (`DEV_README.md`)](DEV_README.md)** for full API specs, `runner.py` resource-limit mechanics, the multi-arch `x86_64` Assembly linking pipeline, and step-by-step challenge templates.
+- **Want the full interactive textbook walkthrough?** Open **[`docs/project-deep-dive.html`](docs/project-deep-dive.html)** (*Interactive Architecture & Engineering Deep Dive — open locally in any browser, works offline*; or run `make guide` for the local path).
 
 ---
 

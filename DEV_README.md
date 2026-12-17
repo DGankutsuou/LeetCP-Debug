@@ -11,7 +11,7 @@
 
 ---
 
-[Overview (`README.md`)](README.md) · **Developer Guide (`DEV_README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md)
+[Overview (`README.md`)](README.md) · **Developer Guide (`DEV_README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md) · [Offline Deep Dive (`docs/project-deep-dive.html`)](docs/project-deep-dive.html)
 
 </div>
 
@@ -100,15 +100,17 @@ sequenceDiagram
 
 | File | Lines | Responsibility |
 | :--- | :---: | :--- |
-| `main.py` | 84 | FastAPI app (`title="leetCP Debug"`), Pydantic `RunRequest`, `load_challenges()` (strips `solution_code`/`driver_c` and sorts by language -> difficulty -> id), `load_challenge_by_id()`, routes `GET /`, `GET /api/challenges`, `POST /api/run`, and `/static` mount. |
+| `main.py` | 89 | FastAPI app (`title="leetCP Debug"`), Pydantic `RunRequest`, `load_challenges()` (strips `solution_code`/`driver_c` and sorts by language -> difficulty -> id), `load_challenge_by_id()`, routes `GET /`, `GET /favicon.ico`, `GET /api/challenges`, `POST /api/run`, and `/static` mount. |
 | `runner.py` | 411 | Isolated multi-language runner (`_run_c`, `_run_asm_x86_64`, `_run_python`, shared `_execute_test_cases`), host architecture detection via `platform.machine()`, POSIX `resource.setrlimit`, signal/timeout decoding, file-backed output truncation, and newline normalization. |
 | `verify_challenges.py` | 121 | Automated test harness asserting the exact 27-challenge matrix (`3` easy, `3` medium, `3` hard × `3` languages) and checking both `broken_code` (must NOT pass) and `solution_code` (must pass `100%`) via `run_challenge()`. |
 | `requirements.txt` | 2 | Pins runtime packages (`fastapi`, `uvicorn`). |
-| `static/index.html` | 130 | Full-viewport (`100vh`) shell: 52px topbar (brand, `Lang`/`Diff`/`Problem` selects, stopwatch, `Reset Code`, `Random`) and 42%/58% split workspace (assignment pane + Monaco container + action bar + results pane). |
+| `static/index.html` | 133 | Full-viewport (`100vh`) shell: 52px topbar (brand, `Lang`/`Diff`/`Problem` selects, stopwatch, `Reset Code`, `Random`), favicon links, and 42%/58% split workspace (assignment pane + Monaco container + action bar + results pane). |
 | `static/style.css` | 817 | Strictly flat 2D warm dark theme (`:root` custom properties, `4px` radius, `1px` borders, zero shadows/gradients/glassmorphism, custom dark scrollbars, result/victory/warning styles). |
 | `static/app.js` | 925 | IIFE vanilla JS controller: Monaco `0.52.2` AMD loader + cross-origin worker proxy + fallback `<textarea>`, custom `asm_x86_64` Monarch grammar, warm dark editor theme, filter/dropdown logic, drift-free `Date.now()` stopwatch, `Ctrl+Enter` / `Cmd+Enter` execution, and DOM rendering (using `textContent` to avoid XSS). |
 | `Dockerfile` | 44 | Multi-arch `ubuntu:24.04` image: installs `python3`, `python3-venv`, `gcc`, `libc6-dev`, `nasm`, plus `gcc-x86-64-linux-gnu`, `libc6-dev-amd64-cross`, and `qemu-user-static` on `arm64`/`aarch64`; creates non-root `runner` user; installs venv deps; exposes `8000`. |
-| `.dockerignore` | 7 | Excludes `.venv`, `__pycache__`, `*.pyc`, `*.pyo`, `.git`, `.gitignore`, `.DS_Store` from Docker build contexts. |
+| `Makefile` | 90 | Standardizes Docker & local dev commands (`make up`, `make verify`, `make stop`, `make start`, `make clean`, `make fclean`, `make re`, `make dev`, `make guide`). |
+| `.dockerignore` | 9 | Excludes `.venv`, `__pycache__`, `*.pyc`, `*.pyo`, `.pytest_cache`, `.git`, `.gitignore`, `.DS_Store`, and `docs` from Docker build contexts. |
+| `docs/project-deep-dive.html` | — | Interactive Architecture & Engineering Deep Dive — open locally in any browser, works completely offline (zero external CDNs). |
 
 ---
 
@@ -478,7 +480,26 @@ The UI enforces a **strictly flat 2D** aesthetic (`--radius: 4px`, `1px solid` b
 2. Installs `ca-certificates`, `python3`, `python3-venv`, `gcc`, `libc6-dev`, and `nasm` with `--no-install-recommends`. (`libc6-dev` is listed explicitly because `gcc` only *recommends* it, and static/standard headers require it.)
 3. Inspects `dpkg --print-architecture`: when `arm64` or `aarch64`, also installs `gcc-x86-64-linux-gnu`, `libc6-dev-amd64-cross`, and `qemu-user-static`.
 4. Creates an unprivileged user `runner`, builds `/app/.venv` from `requirements.txt`, copies `main.py`, `runner.py`, `challenges/`, and `static/`, transfers ownership (`chown -R runner:runner /app`), switches to `USER runner`, exposes port `8000`, and launches Uvicorn on `0.0.0.0:8000`.
-5. `.dockerignore` keeps local `.venv/`, `__pycache__/`, `*.pyc`, and `.git/` out of the image layer cache.
+5. `.dockerignore` keeps local `.venv/`, `__pycache__/`, `*.pyc`, `.git/`, and `docs/` out of the image layer cache.
+
+### Makefile Lifecycle Commands
+
+Run `make help` to see all targets. Common workflows:
+
+```bash
+make all        # Build Docker image and start container on http://127.0.0.1:8000
+make up         # Replace and start container (supports PORT=8080 BIND=0.0.0.0)
+make stop       # Stop running container
+make start      # Start existing stopped container
+make verify     # Run verify_challenges.py (inside running container or local .venv)
+make dev        # Run local Uvicorn with --reload (run `make dev-setup` once first)
+make clean      # Remove container & local bytecode/object clutter (keeps image & .venv)
+make fclean     # Full clean: also remove Docker image & .venv
+make re         # Full rebuild from scratch (fclean + build + up)
+make guide      # Print path to docs/project-deep-dive.html (offline study guide)
+```
+
+For an interactive chapter-by-chapter study guide with inline SVG diagrams and viva Q&A, open **[`docs/project-deep-dive.html`](docs/project-deep-dive.html)** locally in any browser (works offline).
 
 ### Troubleshooting Matrix
 
@@ -550,4 +571,4 @@ Either prefix commands with `sudo docker ...` or add your user to the `docker` g
 - [ ] **Read-only root filesystem + bounded tmpfs**: run with `--read-only --tmpfs /tmp:rw,size=64m` (note: do *not* add `noexec` to `/tmp` because compiled C/ASM binaries execute inside `/tmp/leetcp_*`).
 - [ ] **Stronger syscall / VM isolation**: wrap compilation and execution in `nsjail`, Bubblewrap, seccomp-BPF profiles, gVisor (`runsc`), or microVMs (Firecracker) so fork bombs, `/proc` snooping, or kernel syscall abuse cannot impact the host.
 - [ ] **Drop all Linux capabilities**: `--cap-drop=ALL --security-opt=no-new-privileges:true`.
-- [ ] **Concurrency limits & rate limiting**: cap simultaneous `/api/run` executions and add per-IP rate limiting behind a TLS reverse proxy (Nginx / Caddy).
+- [ ] **Concurrency limits & rate limiting**: cap simultaneous `/api/run` executions and add per-IP rate limiting behind a TLS-terminating reverse proxy.

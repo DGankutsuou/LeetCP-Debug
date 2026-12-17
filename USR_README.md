@@ -11,7 +11,7 @@
 
 ---
 
-[Overview (`README.md`)](README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · **User & Booth Guide (`USR_README.md`)**
+[Overview (`README.md`)](README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · **User & Booth Guide (`USR_README.md`)** · [Offline Deep Dive (`docs/project-deep-dive.html`)](docs/project-deep-dive.html)
 
 </div>
 
@@ -20,9 +20,10 @@
 Every challenge in **leetCP Debug** starts with a short program that is *almost* right—except for one subtle bug hiding in plain sight. Your mission is simple: spot the flaw, patch the code, and make all test cases turn green before the stopwatch climbs too high.
 
 There is no hosted website and no account to create. To run the arena on your laptop:
-1. Follow **[Option A: Docker (Recommended)](README.md#option-a-docker-recommended)** in `README.md` (takes one `docker build` and one `docker run`—zero toolchain setup on Linux, macOS, or Windows).
+1. Clone the repository and run **`make all`** (or follow **[Option A: Docker (Recommended)](README.md#option-a-docker-recommended)** in `README.md`—zero manual toolchain setup on Linux, macOS, or Windows).
 2. Open **[http://localhost:8000](http://localhost:8000)** in your browser.
 3. The first challenge loads automatically and your `MM:SS` stopwatch begins ticking immediately.
+4. Between sessions, use `make stop` / `make start` (or `make verify` to test all 27 challenges, `make clean` / `make fclean` / `make re` to reset or rebuild, and `make dev` for local hot-reload).
 
 ---
 
@@ -197,7 +198,7 @@ Running **leetCP Debug** on a table laptop at an org fair, welcome week, or club
 
 ### Pre-Event Laptop Checklist
 - [ ] **Plug in the power adapter** and disable auto-sleep / screen lock in OS settings.
-- [ ] **Pre-build & start the Docker container** (`docker build` + `docker run`) *before* arriving at the booth so you don't download Ubuntu packages on event Wi-Fi.
+- [ ] **Pre-build & start the Docker container** (`make all && make verify`) *before* arriving at the booth so you don't download Ubuntu packages on event Wi-Fi.
 - [ ] **Warm the browser cache while online:** Open `http://localhost:8000` once in Chrome/Firefox/Edge and verify Monaco Editor syntax highlighting loads cleanly. Leave that browser profile open so Monaco stays cached even if Wi-Fi drops later.
 - [ ] **Go fullscreen (`F11`)** and set browser zoom to **`110%`–`125%`** so bystanders standing behind the laptop can read the code and cheer.
 - [ ] **Run one sanity check:** Open `c_easy_01`, hit `Ctrl+Enter`, confirm you see the compiler error, then click **Reset Code** so the table is ready for Visitor #1.
@@ -251,6 +252,6 @@ Every test case has a strict 2-second CPU and wall-clock limit so infinite loops
 <details>
 <summary><strong>Can I contribute a new debugging challenge to the club pack?</strong></summary>
 
-Yes! Each challenge is a single JSON file in `challenges/`. Check the **[Authoring New Challenges](DEV_README.md#authoring-new-challenges-step-by-step-guide)** section in `DEV_README.md` for the schema, templates, and how to run `verify_challenges.py` before opening a PR.
+Yes! Each challenge is a single JSON file in `challenges/`. Check the **[Authoring New Challenges](DEV_README.md#authoring-new-challenges-step-by-step-guide)** section in `DEV_README.md` for the schema, templates, and how to run `make verify` before opening a PR—or open **[`docs/project-deep-dive.html`](docs/project-deep-dive.html)** (*Interactive Architecture & Engineering Deep Dive — open locally in any browser, works offline*) to explore how the whole system works under the hood.
 
 </details>

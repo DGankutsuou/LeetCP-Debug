@@ -1,0 +1,14 @@
+# Python virtual environment & bytecode
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Local environment & temporary object files
+.env
+*.o
+.DS_Store
+
+# Private cloud ops study guide (never commit or push)
+docs/vps-dns-deployment.html
