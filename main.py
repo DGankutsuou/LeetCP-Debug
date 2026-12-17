@@ -81,4 +81,9 @@ def serve_index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def serve_favicon() -> FileResponse:
+    return FileResponse(STATIC_DIR / "favicon.webp", media_type="image/webp")
+
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
