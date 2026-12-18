@@ -1,0 +1,15 @@
+{
+  "id": "c_med_06",
+  "title": "Palindrome Number",
+  "language": "c",
+  "difficulty": "medium",
+  "description": "Read a non-negative integer n and print YES if it reads the same forwards and backwards, otherwise print NO. Fix the bug that breaks almost every palindrome.",
+  "hint": "What value is stored in n after the while loop finishes?",
+  "broken_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0) {\n        return 1;\n    }\n    int rev = 0;\n    while (n > 0) {\n        rev = rev * 10 + (n % 10);\n        n /= 10;\n    }\n    if (rev == n) {\n        printf(\"YES\\n\");\n    } else {\n        printf(\"NO\\n\");\n    }\n    return 0;\n}\n",
+  "solution_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0) {\n        return 1;\n    }\n    int orig = n;\n    int rev = 0;\n    while (n > 0) {\n        rev = rev * 10 + (n % 10);\n        n /= 10;\n    }\n    if (rev == orig) {\n        printf(\"YES\\n\");\n    } else {\n        printf(\"NO\\n\");\n    }\n    return 0;\n}\n",
+  "test_cases": [
+    { "input": "121\n", "expected": "YES" },
+    { "input": "1221\n", "expected": "YES" },
+    { "input": "123\n", "expected": "NO" }
+  ]
+}
