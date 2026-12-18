@@ -266,7 +266,6 @@ docker exec leetcp-debug /app/.venv/bin/python /app/verify_challenges.py
 
 - **Playing or staffing a club booth?** Read the **[User & Booth Guide (`USR_README.md`)](USR_README.md)** for interface walkthroughs, verdict explanations, language cheat cards, themed progression routes, and the volunteer booth playbook.
 - **Contributing code or authoring new bugs?** Read the **[Developer Guide (`DEV_README.md`)](DEV_README.md)** for full API specs, `runner.py` resource-limit mechanics, the multi-arch `x86_64` Assembly linking pipeline, and step-by-step challenge templates.
-- **Want the full interactive textbook walkthrough?** Open **[`docs/project-deep-dive.html`](docs/project-deep-dive.html)** (*Interactive Architecture & Engineering Deep Dive — open locally in any browser, works offline*; or run `make guide` for the local path).
 
 ---
 
