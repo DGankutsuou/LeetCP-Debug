@@ -1,0 +1,15 @@
+{
+  "id": "c_med_07",
+  "title": "Repeat Character",
+  "language": "c",
+  "difficulty": "medium",
+  "description": "Read a positive integer n and a single non-whitespace character ch (separated by a space or newline). Print ch repeated n times on one line. Fix why nothing visible is printed.",
+  "hint": "Unlike %d and %s, the %c specifier in scanf does not skip leftover spaces or newlines in stdin.",
+  "broken_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    char ch;\n    if (scanf(\"%d\", &n) != 1 || n < 1) {\n        return 1;\n    }\n    if (scanf(\"%c\", &ch) != 1) {\n        return 1;\n    }\n    for (int i = 0; i < n; i++) {\n        putchar(ch);\n    }\n    putchar('\\n');\n    return 0;\n}\n",
+  "solution_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    char ch;\n    if (scanf(\"%d\", &n) != 1 || n < 1) {\n        return 1;\n    }\n    if (scanf(\" %c\", &ch) != 1) {\n        return 1;\n    }\n    for (int i = 0; i < n; i++) {\n        putchar(ch);\n    }\n    putchar('\\n');\n    return 0;\n}\n",
+  "test_cases": [
+    { "input": "4\n*\n", "expected": "****" },
+    { "input": "3\nA\n", "expected": "AAA" },
+    { "input": "5 #\n", "expected": "#####" }
+  ]
+}
