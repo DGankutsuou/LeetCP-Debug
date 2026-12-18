@@ -10,7 +10,7 @@ VENV      ?= .venv
 
 .DEFAULT_GOAL := help
 
-.PHONY: help all build up start stop restart status logs shell verify dev-setup dev clean fclean re guide
+.PHONY: help all build up start stop restart status logs shell verify dev-setup dev clean fclean re
 
 help: ## Show this table of targets and descriptions
 	@printf "\n\033[1mleetCP Debug — Available Make Targets\033[0m\n\n"
@@ -81,10 +81,3 @@ fclean: clean ## Full clean: also remove Docker image and local .venv
 	rm -rf $(VENV)
 
 re: fclean all ## Full rebuild from scratch (fclean + build + up)
-
-guide: ## Print path to the offline public architecture deep-dive HTML guide
-	@printf "Public Offline Study Guide: %s/docs/project-deep-dive.html\n" "$(CURDIR)"
-	@printf "Open in browser:\n"
-	@printf "  Linux : xdg-open %s/docs/project-deep-dive.html\n" "$(CURDIR)"
-	@printf "  macOS : open %s/docs/project-deep-dive.html\n" "$(CURDIR)"
-	@printf "  WSL2  : explorer.exe docs\\\\project-deep-dive.html\n"

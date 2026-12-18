@@ -11,7 +11,7 @@
 
 ---
 
-[Overview (`README.md`)](README.md) · **Developer Guide (`DEV_README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md) · [Offline Deep Dive (`docs/project-deep-dive.html`)](docs/project-deep-dive.html)
+[Overview (`README.md`)](README.md) · **Developer Guide (`DEV_README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md)
 
 </div>
 
@@ -108,9 +108,8 @@ sequenceDiagram
 | `static/style.css` | 817 | Strictly flat 2D warm dark theme (`:root` custom properties, `4px` radius, `1px` borders, zero shadows/gradients/glassmorphism, custom dark scrollbars, result/victory/warning styles). |
 | `static/app.js` | 925 | IIFE vanilla JS controller: Monaco `0.52.2` AMD loader + cross-origin worker proxy + fallback `<textarea>`, custom `asm_x86_64` Monarch grammar, warm dark editor theme, filter/dropdown logic, drift-free `Date.now()` stopwatch, `Ctrl+Enter` / `Cmd+Enter` execution, and DOM rendering (using `textContent` to avoid XSS). |
 | `Dockerfile` | 44 | Multi-arch `ubuntu:24.04` image: installs `python3`, `python3-venv`, `gcc`, `libc6-dev`, `nasm`, plus `gcc-x86-64-linux-gnu`, `libc6-dev-amd64-cross`, and `qemu-user-static` on `arm64`/`aarch64`; creates non-root `runner` user; installs venv deps; exposes `8000`. |
-| `Makefile` | 90 | Standardizes Docker & local dev commands (`make up`, `make verify`, `make stop`, `make start`, `make clean`, `make fclean`, `make re`, `make dev`, `make guide`). |
-| `.dockerignore` | 9 | Excludes `.venv`, `__pycache__`, `*.pyc`, `*.pyo`, `.pytest_cache`, `.git`, `.gitignore`, `.DS_Store`, and `docs` from Docker build contexts. |
-| `docs/project-deep-dive.html` | — | Interactive Architecture & Engineering Deep Dive — open locally in any browser, works completely offline (zero external CDNs). |
+| `Makefile` | 83 | Standardizes Docker & local dev commands (`make up`, `make verify`, `make stop`, `make start`, `make clean`, `make fclean`, `make re`, `make dev`). |
+| `.dockerignore` | 8 | Excludes `.venv`, `__pycache__`, `*.pyc`, `*.pyo`, `.pytest_cache`, `.git`, `.gitignore`, and `.DS_Store` from Docker build contexts. |
 
 ---
 
@@ -480,7 +479,7 @@ The UI enforces a **strictly flat 2D** aesthetic (`--radius: 4px`, `1px solid` b
 2. Installs `ca-certificates`, `python3`, `python3-venv`, `gcc`, `libc6-dev`, and `nasm` with `--no-install-recommends`. (`libc6-dev` is listed explicitly because `gcc` only *recommends* it, and static/standard headers require it.)
 3. Inspects `dpkg --print-architecture`: when `arm64` or `aarch64`, also installs `gcc-x86-64-linux-gnu`, `libc6-dev-amd64-cross`, and `qemu-user-static`.
 4. Creates an unprivileged user `runner`, builds `/app/.venv` from `requirements.txt`, copies `main.py`, `runner.py`, `challenges/`, and `static/`, transfers ownership (`chown -R runner:runner /app`), switches to `USER runner`, exposes port `8000`, and launches Uvicorn on `0.0.0.0:8000`.
-5. `.dockerignore` keeps local `.venv/`, `__pycache__/`, `*.pyc`, `.git/`, and `docs/` out of the image layer cache.
+5. `.dockerignore` keeps local `.venv/`, `__pycache__/`, `*.pyc`, and `.git/` out of the image layer cache.
 
 ### Makefile Lifecycle Commands
 
@@ -496,10 +495,7 @@ make dev        # Run local Uvicorn with --reload (run `make dev-setup` once fir
 make clean      # Remove container & local bytecode/object clutter (keeps image & .venv)
 make fclean     # Full clean: also remove Docker image & .venv
 make re         # Full rebuild from scratch (fclean + build + up)
-make guide      # Print path to docs/project-deep-dive.html (offline study guide)
 ```
-
-For an interactive chapter-by-chapter study guide with inline SVG diagrams and viva Q&A, open **[`docs/project-deep-dive.html`](docs/project-deep-dive.html)** locally in any browser (works offline).
 
 ### Troubleshooting Matrix
 

@@ -6,4 +6,3 @@ __pycache__
 .git
 .gitignore
 .DS_Store
-docs

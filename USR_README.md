@@ -11,7 +11,7 @@
 
 ---
 
-[Overview (`README.md`)](README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · **User & Booth Guide (`USR_README.md`)** · [Offline Deep Dive (`docs/project-deep-dive.html`)](docs/project-deep-dive.html)
+[Overview (`README.md`)](README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · **User & Booth Guide (`USR_README.md`)**
 
 </div>
 
@@ -252,6 +252,6 @@ Every test case has a strict 2-second CPU and wall-clock limit so infinite loops
 <details>
 <summary><strong>Can I contribute a new debugging challenge to the club pack?</strong></summary>
 
-Yes! Each challenge is a single JSON file in `challenges/`. Check the **[Authoring New Challenges](DEV_README.md#authoring-new-challenges-step-by-step-guide)** section in `DEV_README.md` for the schema, templates, and how to run `make verify` before opening a PR—or open **[`docs/project-deep-dive.html`](docs/project-deep-dive.html)** (*Interactive Architecture & Engineering Deep Dive — open locally in any browser, works offline*) to explore how the whole system works under the hood.
+Yes! Each challenge is a single JSON file in `challenges/`. Check the **[Authoring New Challenges](DEV_README.md#authoring-new-challenges-step-by-step-guide)** section in `DEV_README.md` for the schema, templates, and how to run `make verify` before opening a PR.
 
 </details>

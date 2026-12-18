@@ -13,7 +13,7 @@
 
 ---
 
-**Overview (`README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · [Offline Deep Dive (`docs/project-deep-dive.html`)](docs/project-deep-dive.html) · [Quick Start](#quick-start-run-locally) · [Challenge Index](#the-27-challenge-arena)
+**Overview (`README.md`)** · [User & Booth Guide (`USR_README.md`)](USR_README.md) · [Developer Guide (`DEV_README.md`)](DEV_README.md) · [Quick Start](#quick-start-run-locally) · [Challenge Index](#the-27-challenge-arena)
 
 </div>
 
@@ -214,7 +214,7 @@ LeetCP-Debug/
 ├── requirements.txt         # Minimal Python dependencies (fastapi, uvicorn)
 ├── Makefile                 # Docker & local dev lifecycle targets (build, up, verify, dev, clean, fclean, re)
 ├── Dockerfile               # Multi-arch ubuntu:24.04 image (non-root runner user, port 8000)
-├── .dockerignore            # Excludes .venv, __pycache__, *.pyc, .git, docs from build context
+├── .dockerignore            # Excludes .venv, __pycache__, *.pyc, .git from build context
 ├── .gitignore               # Ignores .venv/, bytecode, .env, and local private notes
 ├── challenges/              # 27 self-contained challenge JSON files (9 C, 9 Python, 9 ASM)
 │   ├── asm_{easy,med,hard}_0{1..3}.json
@@ -225,8 +225,6 @@ LeetCP-Debug/
 │   ├── style.css            # Strictly flat 2D warm dark anti-eye-strain stylesheet
 │   ├── app.js               # Monaco loader, asm_x86_64 grammar, filters, timer, /api/run UI
 │   └── favicon.webp         # Website icon served at /static/favicon.webp and /favicon.ico
-├── docs/
-│   └── project-deep-dive.html # Interactive offline Architecture & Engineering Deep Dive (no CDN)
 ├── README.md                # Project overview & quick start (this file)
 ├── USR_README.md            # Player handbook & club booth volunteer playbook
 └── DEV_README.md            # Engineering architecture, API spec & challenge authoring guide
