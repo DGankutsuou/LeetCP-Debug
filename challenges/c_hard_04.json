@@ -1,0 +1,15 @@
+{
+  "id": "c_hard_04",
+  "title": "Sort Words with qsort",
+  "language": "c",
+  "difficulty": "hard",
+  "description": "Read n (1 <= n <= 100) followed by n words, sort them in ascending alphabetical order using qsort, and print them separated by spaces. Fix the comparator bug.",
+  "hint": "When qsort sorts an array of `char *`, what is the actual type that `const void *a` points to?",
+  "broken_code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint cmp_str(const void *a, const void *b) {\n    return strcmp((const char *)a, (const char *)b);\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 100) {\n        return 1;\n    }\n    char buf[100][64];\n    char *words[100];\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%63s\", buf[i]) != 1) {\n            return 1;\n        }\n        words[i] = buf[i];\n    }\n    qsort(words, (size_t)n, sizeof(char *), cmp_str);\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            putchar(' ');\n        }\n        printf(\"%s\", words[i]);\n    }\n    putchar('\\n');\n    return 0;\n}\n",
+  "solution_code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint cmp_str(const void *a, const void *b) {\n    const char *s1 = *(const char * const *)a;\n    const char *s2 = *(const char * const *)b;\n    return strcmp(s1, s2);\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 100) {\n        return 1;\n    }\n    char buf[100][64];\n    char *words[100];\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%63s\", buf[i]) != 1) {\n            return 1;\n        }\n        words[i] = buf[i];\n    }\n    qsort(words, (size_t)n, sizeof(char *), cmp_str);\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            putchar(' ');\n        }\n        printf(\"%s\", words[i]);\n    }\n    putchar('\\n');\n    return 0;\n}\n",
+  "test_cases": [
+    { "input": "4\ndelta charlie bravo alpha\n", "expected": "alpha bravo charlie delta" },
+    { "input": "5\nzebra pear mango banana apple\n", "expected": "apple banana mango pear zebra" },
+    { "input": "4\nrust python c asm\n", "expected": "asm c python rust" }
+  ]
+}
